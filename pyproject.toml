@@ -1,0 +1,34 @@
+[project]
+name = "acti-quant"
+version = "0.1.0"
+description = "Activation-compression quality ablation harness for pipeline-parallel inference"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "torch>=2.7,<2.10",
+    "transformers>=4.51,<4.53",
+    "accelerate>=1.0",
+    "compressed-tensors>=0.8",
+    "datasets>=3.0",
+    "lm-eval>=0.4.5",
+    "numpy>=1.26",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["acti_quant"]
+
+# torch built against CUDA 12.8 lives on the dedicated wheel index.
+# On the GPU box: `uv sync` will resolve torch from here.
+[tool.uv]
+# Allow CPU resolution on the dev machine (no GPU); the cu128 wheels are
+# still pulled on the GPU box from the index below.
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
